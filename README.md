@@ -1,0 +1,58 @@
+# BitPad
+
+A Solana launchpad on Raydium LaunchLab where every holder of a coin gets their own bit-art.
+
+Each wallet has one character in each coin, worked out from the two addresses. The coin decides the species and backdrop, so its holders look like one tribe; the wallet decides the rest. The creator wears a crown and the ten biggest holders get a gold frame. Nothing is stored or minted: the same pair always draws the same picture.
+
+## Run
+
+    npm install
+    npm run build    # bundles the browser side of the launch
+    npm start        # http://localhost:3000
+    npm test
+
+Needs Node 20 or newer. With no coins yet, a practice coin with made-up holders is shown.
+
+## Pages
+
+| Address | What it shows |
+|---|---|
+| `/` | Coins, the launch form, creator fees and wallet search |
+| `/c/<CA>` | Every holder's character, and yours |
+| `/admin` | Add, feature or remove coins; create and claim the LaunchLab platform |
+| `/art/<CA>.svg` | A coin's badge |
+| `/art/<CA>/<wallet>.svg` | One wallet's character in that coin |
+
+## Deploy on Railway
+
+Attach a **volume** to the service (for example mounted at `/data`). Without one, coins and uploaded pictures are lost on every redeploy.
+
+| Variable | Value |
+|---|---|
+| `ADMIN_TOKEN` | A long password for `/admin` |
+| `PUBLIC_URL` | The site's address, e.g. `https://bitpad.example`. Written into each new coin's metadata, so set it before launching |
+| `LAUNCH_CLUSTER` | `devnet` to test (the default), `mainnet` to go live |
+| `DEVNET_RPC_URL` | A private devnet RPC |
+| `RPC_URL` | A private mainnet RPC that can list token accounts (Helius does). Needed for mainnet |
+| `DEVNET_PLATFORM_ID` | Your devnet platform, once created |
+| `PLATFORM_ID` | Your mainnet platform, once created |
+
+Optional: `SITE_NAME`, `EXCLUDE_WALLETS` (comma separated, left out of holder lists), `BLOCKED_WORDS`, `LAUNCH=off`, `HOLDER_POLL_SECONDS`, `MAX_COINS`, `MAX_HOLDERS`, `MARKET=off`, `CLUSTER` (network assumed for coins added on `/admin`), `TOKEN_CA` with `TOKEN_NAME`, `TOKEN_SYMBOL` and `MIN_HOLD`.
+
+## Your LaunchLab platform
+
+Without a platform of its own the site launches on Raydium's and earns no platform fee. On `/admin`, choose the network, connect the wallet that should own the platform and press **Create platform**, then put the address it shows in `PLATFORM_ID` (devnet: `DEVNET_PLATFORM_ID`). A wallet can own only one platform per network, so use one that has none. Set `PUBLIC_URL` first: the site's address and icon are stored with the platform.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `server.js` | Web server, coin list and admin |
+| `public/art.js` | The bit-art |
+| `world/launchpad.js` | Launcher sign-in, hosted coin details, checking launches |
+| `world/chain-holders.js` | Holders, read from Solana |
+| `world/market.js` | Market caps |
+| `client/` | Browser side of the launch and fee claims, bundled by `npm run build` |
+| `public/` | The pages |
+
+The server holds no keys and never signs or sends anything.
