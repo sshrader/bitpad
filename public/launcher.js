@@ -6,6 +6,8 @@ import { png, dataUrl } from './art.js';
 const $ = (id) => document.getElementById(id);
 const form = $('launchForm'), log = $('log'), done = $('done');
 let info = null, upload = null, seed = '';
+// Set by the admin page's team launch: before(user) may refuse the launch, after(mint) runs once the coin exists.
+export const hooks = {};
 
 const post = async (url, body, token) => {
   const r = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) });
@@ -105,6 +107,7 @@ form.addEventListener('submit', async (event) => {
     let s = begin('Connect wallet');
     const user = await connect(wallet);
     s('ok', user.slice(0, 4) + '...' + user.slice(-4));
+    if (hooks.before) await hooks.before(user);
 
     s = begin('Sign in (free, sends nothing)');
     const { nonce, message } = await post('/api/launch/challenge', { wallet: user });
@@ -126,7 +129,9 @@ form.addEventListener('submit', async (event) => {
       tab.location.href = GMGN + result.mint;
       tab = null;
     }
+    const following = result.ok && hooks.after ? hooks.after(result.mint, user) : null;
     if (result.ok || result.unknown) await list(result, token, after);
+    await following;
   } catch (e) {
     console.error(e);
     const text = e && e.code === 4001 ? 'You declined the request.' : (e && e.message) || String(e);
@@ -152,6 +157,7 @@ form.addEventListener('submit', async (event) => {
     gmgn.disabled = true;
     gmgn.textContent += ' (mainnet only)';
   }
+  info.maxBuy = Math.min(info.maxBuy, Number(form.dataset.maxBuy) || info.maxBuy);
   form.buy.max = info.maxBuy;
   $('fields').disabled = false;
 })();

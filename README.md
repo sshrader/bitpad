@@ -37,7 +37,23 @@ Attach a **volume** to the service (for example mounted at `/data`). Without one
 | `DEVNET_PLATFORM_ID` | Your devnet platform, once created |
 | `PLATFORM_ID` | Your mainnet platform, once created |
 
-Optional: `SITE_NAME`, `EXCLUDE_WALLETS` (comma separated, left out of holder lists), `BLOCKED_WORDS`, `LAUNCH=off`, `HOLDER_POLL_SECONDS`, `MAX_COINS`, `MAX_HOLDERS`, `MARKET=off`, `CLUSTER` (network assumed for coins added on `/admin`), `TOKEN_CA` with `TOKEN_NAME`, `TOKEN_SYMBOL` and `MIN_HOLD`.
+Optional: `TEAM_BUY=on` (see Team launch), `SITE_NAME`, `EXCLUDE_WALLETS` (comma separated, left out of holder lists), `BLOCKED_WORDS`, `LAUNCH=off`, `HOLDER_POLL_SECONDS`, `MAX_COINS`, `MAX_HOLDERS`, `MARKET=off`, `CLUSTER` (network assumed for coins added on `/admin`), `TOKEN_CA` with `TOKEN_NAME`, `TOKEN_SYMBOL` and `MIN_HOLD`.
+
+## Team launch
+
+With `TEAM_BUY=on`, `/admin` has a **Team launch** section: up to 3 wallets made in the browser buy right after a launch made there.
+
+| Limit | Value |
+|---|---|
+| Wallets | 3 |
+| Each wallet's buy, once per coin | 0.5 SOL |
+| All team buys | 1.5 SOL |
+| Creator's own first buy | 2 SOL |
+| No team buy once the creator and team hold | 12% of supply |
+
+The wallet addresses are registered with the site before they can be funded. Coin pages label them **Team**, show the creator and team share, and leave them out of the holder count. The labels need the volume. The limits are enforced by the page, not by the chain.
+
+Keys stay in the browser tab: save the keys file before funding, and load it again to get funds back after closing the tab. Buys follow the launch in separate transactions, so others can buy in between. There is no same-slot (Jito) mode.
 
 ## Your LaunchLab platform
 
@@ -49,6 +65,7 @@ Without a platform of its own the site launches on Raydium's and earns no platfo
 |---|---|
 | `server.js` | Web server, coin list and admin |
 | `public/art.js` | The bit-art |
+| `client/team.js`, `public/team.js` | Team launch |
 | `world/launchpad.js` | Launcher sign-in, hosted coin details, checking launches |
 | `world/chain-holders.js` | Holders, read from Solana |
 | `world/market.js` | Market caps |

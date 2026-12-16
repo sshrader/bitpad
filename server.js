@@ -20,6 +20,7 @@ const HOST = env.HOST || '0.0.0.0';
 const DATA_DIR = env.DATA_DIR || env.RAILWAY_VOLUME_MOUNT_PATH || (fs.existsSync('/data') ? '/data' : path.join(__dirname, 'data'));
 const TEMPORARY = !!env.RAILWAY_ENVIRONMENT && !env.RAILWAY_VOLUME_MOUNT_PATH;   // Railway with no volume: saves are lost on redeploy
 const ADMIN_TOKEN = String(env.ADMIN_TOKEN || '').trim();
+const TEAM_BUY = env.TEAM_BUY === 'on';   // lets the admin page fund team wallets and buy with them at launch
 const MAX_COINS = num(env.MAX_COINS, 100, 1, 500);
 const MAX_SHOWN = num(env.MAX_HOLDERS, 2000, 1, 5000);
 const HOLDER_POLL_SECONDS = num(env.HOLDER_POLL_SECONDS, 30, 10, 3600);
@@ -32,6 +33,8 @@ const ID_RE = '[A-Za-z0-9]{4,44}';
 const store = createStore(DATA_DIR);
 const saved = store.load();
 const coins = new Map();   // ca (or 'demo') -> running coin
+// Wallets the team has bought with. Shown publicly as such on every coin, and never removed.
+const team = new Set(saved.team);
 
 const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
 const recordsFrom = (rows) => new Map(Object.entries(rows || {}).map(([w, [since, gone]]) => [w, { since, gone }]));
@@ -103,7 +106,7 @@ function save() {
     list.push(coin.config);
     records[ca] = Object.fromEntries(Array.from(coin.records, ([w, r]) => [w, [r.since, r.gone]]));
   }
-  try { store.save({ coins: list, records }); return true; } catch (e) { console.error('Could not save: ' + e.message); return false; }
+  try { store.save({ coins: list, records, team: Array.from(team) }); return true; } catch (e) { console.error('Could not save: ' + e.message); return false; }
 }
 setInterval(save, 30000);
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { save(); process.exit(0); });
@@ -120,7 +123,7 @@ const FILES = {
   '/font.woff2': [FONT, 'font/woff2'],
   '/launch-kit.js': [path.join(__dirname, 'dist', 'launch.js'), 'text/javascript']
 };
-for (const f of ['art', 'ui', 'nav', 'home', 'coin', 'account', 'launcher', 'fees', 'money', 'square', 'wallet', 'admin', 'platform-admin']) FILES[`/${f}.js`] = js(`${f}.js`);
+for (const f of ['team', 'art', 'ui', 'nav', 'home', 'coin', 'account', 'launcher', 'fees', 'money', 'square', 'wallet', 'admin', 'platform-admin']) FILES[`/${f}.js`] = js(`${f}.js`);
 const cache = new Map();
 function load(route) {
   let f = cache.get(route);
@@ -144,13 +147,17 @@ function json(req, res, status, data) {
 
 const coinSummary = ([ca, c]) => ({ ca, name: c.config.name, symbol: c.config.symbol, demo: ca === 'demo', founder: !!c.config.founder, pinned: ca === envCa,
   cluster: c.config.cluster || null, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
-  description: c.config.description || '', addedAt: c.config.addedAt || 0, market: market.get(ca), holders: c.status.holders, error: c.status.error });
+  description: c.config.description || '', addedAt: c.config.addedAt || 0, market: market.get(ca), // team wallets are not counted as holders
+  holders: c.status.holders === null ? null : c.status.holders - c.holders().filter((h) => team.has(h.w)).length, error: c.status.error });
 // The biggest holders, shown on the coin's page as its characters.
 const top = (c) => c.holders().slice(0, 5).map((h) => h.w);
 function coinPage(ca, coin) {
   coin.seen = Date.now();
   const creator = coin.config.creator || null;
-  return Object.assign(coinSummary([ca, coin]), { site: SITE_NAME, creatorHolds: creator ? coin.find(creator) : null, list: coin.holders().slice(0, MAX_SHOWN) });
+  const all = coin.holders(), own = all.filter((h) => h.w === creator || team.has(h.w));
+  return Object.assign(coinSummary([ca, coin]), { site: SITE_NAME, creatorHolds: creator ? coin.find(creator) : null,
+    teamWallets: all.filter((h) => team.has(h.w)).length, teamPct: +own.reduce((sum, h) => sum + h.pct, 0).toFixed(2),
+    list: all.slice(0, MAX_SHOWN).map((h) => (team.has(h.w) ? Object.assign({ team: true }, h) : h)) });
 }
 
 /* ---------- admin ---------- */
@@ -258,6 +265,17 @@ async function admin(req, res, route) {
       if (ca === 'demo' || !coins.has(ca)) return json(req, res, 404, { error: 'No such coin.' });
       for (const [other, coin] of coins) if (req.method === 'POST' || other === ca) delete coin.config.founder;
       if (req.method === 'POST') coins.get(ca).config.founder = true;
+    } else if (route === '/api/admin/team' && req.method === 'GET') {
+      return json(req, res, 200, { enabled: TEAM_BUY, wallets: Array.from(team) });
+    } else if (route === '/api/admin/team' && req.method === 'POST') {
+      // Registered before the page will fund them, so a team buy is never unlabelled.
+      if (!TEAM_BUY) return json(req, res, 403, { error: 'Team buys are off. Set TEAM_BUY=on on the server.' });
+      if (TEMPORARY && launchpad.info().cluster === 'mainnet') return json(req, res, 409, { error: 'Attach a Railway volume first, or the team labels would be lost on redeploy.' });
+      const { wallets } = await readBody(req);
+      if (!Array.isArray(wallets) || !wallets.length || wallets.length > 3 || !wallets.every((w) => typeof w === 'string' && CA_RE.test(w))) throw new Error('Send 1 to 3 wallet addresses.');
+      wallets.forEach((w) => team.add(w));
+      if (!save()) return json(req, res, 500, { error: 'Could not save the team wallets, so do not fund them.' });
+      return json(req, res, 200, { wallets: Array.from(team) });
     } else if (route === '/api/admin/coins' && req.method === 'POST') await addCoin(await readBody(req, 600 * 1024));
     else if (route.startsWith('/api/admin/coins/') && req.method === 'DELETE') {
       const ca = route.slice('/api/admin/coins/'.length);

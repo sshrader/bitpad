@@ -15,6 +15,7 @@ function tile(h) {
   b.type = 'button';
   b.title = `${h.w}\n${holds(h.bal)} ${ticker(data.symbol)}`;
   b.append(sprite(dataUrl(ca, h.w, optsFor(h.w, h.rank)), ''), el('span', `#${h.rank} ${short(h.w)}`), el('small', `${h.pct}%`));
+  if (h.team) b.append(el('small', 'Team', 'tag'));
   b.addEventListener('click', () => { pick(h.w); $('you').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
   li.append(b);
   return li;
@@ -29,6 +30,7 @@ function showYou() {
   const creator = wanted === data.creator, opts = optsFor(wanted, h ? h.rank : 0), t = traits(ca, wanted);
   const text = el('div');
   text.append(el('h3', `${t.species}${creator ? ', the creator' : ''}`), el('code', wanted));
+  if (h && h.team) text.append(el('p', 'A team wallet: the people behind this site bought with it.', 'net'));
   text.append(el('p', h ? `#${h.rank} holder with ${holds(h.bal)} ${ticker(data.symbol)} (${h.pct}%), held since ${new Date(h.since).toLocaleDateString()}.`
     : creator ? 'Created this coin and holds none of it right now.' : 'Not holding this coin. This is the character it gets if it buys.'));
   text.append(el('p', `${t.eyes} eyes, ${t.mouth.toLowerCase()} mouth${creator ? ', crown' : t.gear === 'None' ? '' : ', ' + t.gear.toLowerCase()}`, 'hint'));
@@ -70,6 +72,8 @@ function head() {
   if (data.demo) sub.append(el('span', 'practice coin, made-up holders', 'tag'));
   $('about').textContent = data.description;
   $('facts').textContent = [data.holders === null ? '' : `${data.holders.toLocaleString()} holders`, data.market ? `${marketCap(data.market)} market cap` : ''].filter(Boolean).join('  |  ');
+  $('team').hidden = !data.teamPct;
+  $('team').textContent = `Creator${data.teamWallets ? ` and ${data.teamWallets} team wallet${data.teamWallets > 1 ? 's' : ''}` : ''}: ${data.teamPct}% of the supply`;
   const links = $('links');
   links.replaceChildren();
   if (data.demo) return;

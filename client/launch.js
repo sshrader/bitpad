@@ -10,6 +10,7 @@ import { signInTime, explorerTx, message, open, phase, sendAndPoll } from './com
 
 export { createPlatform, claimPlatformFees } from './platform.js';
 export { creatorFees, claimCreatorFees } from './fees.js';
+export { newWallet, walletFrom, TEAM_LIMITS, checkTeamAmounts, teamBalances, fundTeam, teamBuy, teamReturn } from './team.js';
 
 const COST_PER_COIN = 0.03; // rough rent and network fees for one launch, in SOL
 
