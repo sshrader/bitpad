@@ -8,6 +8,7 @@ const form = $('launchForm'), log = $('log'), done = $('done');
 let info = null, upload = null, seed = '';
 // Set by the admin page's team launch: before(user) may refuse the launch, after(mint) runs once the coin exists.
 export const hooks = {};
+const teamWaiting = () => { try { return !!localStorage.getItem('teamFunded'); } catch (e) { return false; } };
 
 const post = async (url, body, token) => {
   const r = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) });
@@ -108,6 +109,7 @@ form.addEventListener('submit', async (event) => {
     const user = await connect(wallet);
     s('ok', user.slice(0, 4) + '...' + user.slice(-4));
     if (hooks.before) await hooks.before(user);
+    else if (teamWaiting() && !confirm('You have funded team wallets, and they do NOT buy from this page. Use Team launch on /admin. Launch from here anyway?')) throw new Error('Not launched.');
 
     s = begin('Sign in (free, sends nothing)');
     const { nonce, message } = await post('/api/launch/challenge', { wallet: user });
@@ -129,7 +131,7 @@ form.addEventListener('submit', async (event) => {
       tab.location.href = GMGN + result.mint;
       tab = null;
     }
-    const following = result.ok && hooks.after ? hooks.after(result.mint, user) : null;
+    const following = (result.ok || result.unknown) && hooks.after ? hooks.after(result.mint, user) : null;
     if (result.ok || result.unknown) await list(result, token, after);
     await following;
   } catch (e) {

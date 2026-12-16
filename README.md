@@ -53,7 +53,9 @@ With `TEAM_BUY=on`, `/admin` has a **Team launch** section: up to 3 wallets made
 
 The wallet addresses are registered with the site before they can be funded. Coin pages label them **Team**, show the creator and team share, and leave them out of the holder count. The labels need the volume. The limits are enforced by the page, not by the chain.
 
-Keys stay in the browser tab: save the keys file before funding, and load it again to get funds back after closing the tab. Buys follow the launch in separate transactions, so others can buy in between. There is no same-slot (Jito) mode.
+With **Buy with the team wallets** ticked (the default), a launch there does not start until the wallets are funded, and the buys run by themselves once the coin exists, retrying if the network turns one away. Launches from the public page never trigger them.
+
+Keys stay in the browser: save the keys file before funding. On devnet they also survive a reload of the tab; on mainnet load the file again. Buys follow the launch in separate transactions, so others can buy in between. There is no same-slot (Jito) mode.
 
 ## Your LaunchLab platform
 

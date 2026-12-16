@@ -84,28 +84,51 @@ async function sendBuilt(conn, out, kp, { program, platform, creator, check }) {
   return sendAndPoll(conn, tx.serialize(), latest.lastValidBlockHeight);
 }
 
-// Every team wallet buys once, side by side. A wallet that already holds the coin is skipped.
+// Every team wallet buys once, side by side. A wallet that already holds the coin is skipped. Just after a launch the
+// network can lag behind or turn requests away, so a buy that certainly did not happen is tried again by itself.
+const TRIES = 4;
+async function again(work, done) {
+  for (let n = 1; ; n++) {
+    try { return await work(); }
+    catch (e) {
+      // Sent but not yet confirmed: it may still land, so buying again could buy twice.
+      if (n >= TRIES || (e.signature && !e.failed)) throw e;
+      done('run', `try ${n} did not work (${message(e).slice(0, 120)}), trying again`);
+      await wait(2500 * n);
+    }
+  }
+}
+
 export async function teamBuy({ cluster, programId, platformId, mint, creator, kps, buyEach }, step) {
   checkTeamAmounts(kps.length, buyEach);
-  const { cfg, conn } = await open(cluster);
   const program = new PublicKey(programId), platform = new PublicKey(platformId), mintKey = new PublicKey(mint), creatorKey = new PublicKey(creator);
   const pool = getPdaLaunchpadPoolId(program, mintKey, NATIVE_MINT).publicKey;
-  for (let i = 0; !(await conn.getAccountInfo(pool)); i++) {
-    if (i >= 15) throw new Error('The new coin is not visible on the network yet. Press "Buy with each wallet" in a moment.');
-    await wait(1000);
-  }
-  const pct = await heldPct(conn, mintKey, [creatorKey, ...kps.map((k) => k.publicKey)]);
-  if (pct >= TEAM_LIMITS.supplyPct) throw new Error(`The creator and team already hold ${pct.toFixed(2)}% of the supply (limit ${TEAM_LIMITS.supplyPct}%).`);
-  const balances = await teamBalances({ cluster, kps, mint });
+  const ready = step('Waiting for the new coin');
+  let cfg, conn;
+  try {
+    await again(async () => {
+      ({ cfg, conn } = await open(cluster));
+      for (let i = 0; !(await conn.getAccountInfo(pool)); i++) {
+        if (i >= 20) throw new Error('The new coin is not visible on the network yet.');
+        await wait(1000);
+      }
+      const pct = await heldPct(conn, mintKey, [creatorKey, ...kps.map((k) => k.publicKey)]);
+      if (pct >= TEAM_LIMITS.supplyPct) throw new Error(`The creator and team already hold ${pct.toFixed(2)}% of the supply (limit ${TEAM_LIMITS.supplyPct}%).`);
+    }, ready);
+    ready('ok', 'Found it');
+  } catch (e) { ready('err', message(e)); throw e; }
   const amount = lamports(buyEach);
   await Promise.all(kps.map(async (kp, i) => {
     const done = step(`Team wallet ${i + 1} buys`);
     try {
-      if (balances[i].tokens > 0n) return done('warn', 'Already holds this coin, so it does not buy again');
-      const raydium = await loadRaydium(cfg, conn, kp.publicKey);
-      const out = await raydium.launchpad.buyToken({ programId: program, mintA: mintKey, buyAmount: new BN(amount), slippage: new BN(1000), txVersion: TxVersion.V0 });
-      await sendBuilt(conn, out, kp, { program, platform, creator: creatorKey, check: (tx) => checkBuyTx(conn, tx, { wallet: kp.publicKey, mint: mintKey, program, platform, lamports: amount }) });
-      done('ok', `${buyEach} SOL`);
+      await again(async () => {
+        const [balance] = await teamBalances({ cluster, kps: [kp], mint });   // read each time, so it never buys twice
+        if (balance.tokens > 0n) return done('ok', 'Holds the coin');
+        const raydium = await loadRaydium(cfg, conn, kp.publicKey);
+        const out = await raydium.launchpad.buyToken({ programId: program, mintA: mintKey, buyAmount: new BN(amount), slippage: new BN(1000), txVersion: TxVersion.V0 });
+        await sendBuilt(conn, out, kp, { program, platform, creator: creatorKey, check: (tx) => checkBuyTx(conn, tx, { wallet: kp.publicKey, mint: mintKey, program, platform, lamports: amount }) });
+        done('ok', `Bought with ${buyEach} SOL`);
+      }, done);
     } catch (e) { done('err', message(e)); }
   }));
 }

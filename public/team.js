@@ -25,6 +25,20 @@ async function adminWallet() {
   return { wallet, user: await connect(wallet) };
 }
 const buyEach = () => Number($('teamSol').value);
+// On devnet the keys also survive a reload of this tab. Mainnet keys are only ever in memory and the saved file.
+const KEEP = 'teamKeys';
+const store = (where, name, value) => { try { value ? where.setItem(name, value) : where.removeItem(name); } catch (e) { /* storage blocked */ } };
+async function keep() {
+  const { info } = await ready();
+  store(sessionStorage, KEEP, info.cluster === 'devnet' && kps.length ? JSON.stringify(kps.map((k) => Array.from(k.secretKey))) : '');
+}
+// Says, next to the launch button, what will happen.
+function status(balances) {
+  const funded = balances && balances.length && balances.every((b) => b.sol >= buyEach() + 0.01);
+  $('teamState').textContent = !$('teamAuto').checked ? 'Team buys are off for this launch.'
+    : funded ? `Ready: ${kps.length} wallet${kps.length > 1 ? 's' : ''} will buy by themselves as soon as the coin exists.`
+    : kps.length ? 'Not ready: fund the team wallets (step 3).' : 'Not ready: make or load the team wallets, then fund them.';
+}
 
 function list(balances) {
   $('teamList').replaceChildren(...kps.map((k, i) => {
@@ -33,9 +47,11 @@ function list(balances) {
   }));
 }
 async function refresh() {
-  if (!kps.length) return;
+  if (!kps.length) return status();
   const { kit, info } = await ready();
-  list(await kit.teamBalances({ cluster: info.cluster, kps, mint: $('teamMint').value.trim() }));
+  const balances = await kit.teamBalances({ cluster: info.cluster, kps, mint: $('teamMint').value.trim() });
+  list(balances);
+  status(balances);
 }
 function act(button, work) {
   $(button).addEventListener('click', async () => {
@@ -54,7 +70,7 @@ act('teamMake', async () => {
   const { kit } = await ready(), count = Number($('teamCount').value);
   kit.checkTeamAmounts(count, buyEach());
   kps = Array.from({ length: count }, () => kit.newWallet());
-  exported = false; list();
+  exported = false; list(); await keep();
 });
 act('teamExport', async () => {
   await needWallets();
@@ -73,7 +89,7 @@ $('teamLoad').addEventListener('change', async () => {
     kps = data.wallets.map((w) => kit.walletFrom(w.secretKey));
     exported = true;
     await api('POST', { wallets: kps.map((k) => k.publicKey.toBase58()) });
-    await refresh();
+    await keep(); await refresh();
   } catch (e) { kps = []; list(); begin(e.message)('err'); }
 });
 act('teamFund', async () => {
@@ -86,6 +102,7 @@ act('teamFund', async () => {
   const { wallet, user } = await adminWallet();
   log.replaceChildren();
   await kit.fundTeam({ cluster: info.cluster, wallet, user, kps, buyEach: buyEach() }, begin);
+  store(localStorage, 'teamFunded', '1');
 });
 
 async function buy(mint, creator) {
@@ -99,6 +116,7 @@ async function giveBack(sell) {
   if (!confirm(`${sell ? 'Sell every coin and send' : 'Send everything'} to ${short(user)}?`)) return;
   log.replaceChildren();
   await kit.teamReturn({ cluster: info.cluster, programId: info.program, platformId: info.platformId, mint, creator: user, kps, user, sell }, begin);
+  store(localStorage, 'teamFunded', '');
 }
 act('teamBuyNow', async () => {
   await needWallets();
@@ -120,20 +138,31 @@ export async function showTeam(password) {
   try { ({ enabled } = await api('GET')); } catch (e) { return; }
   $('teamBox').hidden = !enabled;
   if (!enabled) return;
-  // With no wallets made, a launch here is an ordinary one. Once made, they must be funded before the launch starts.
+  const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) { return null; } })();
+  if (saved && !kps.length) {
+    const { kit } = await ready();
+    kps = saved.map((key) => kit.walletFrom(key));
+    exported = true;
+  }
+  $('teamAuto').addEventListener('change', () => refresh().catch(() => {}));
+  await refresh().catch(() => status());
+  // While the box is ticked a launch here never goes ahead without the buys ready.
   hooks.before = async () => {
-    if (!kps.length) return;
+    if (!$('teamAuto').checked) return;
+    if (!kps.length) throw new Error('Nothing launched: the team wallets are not in this tab. Make or load them and fund them, or untick "Buy with the team wallets".');
     const { kit, info } = await ready();
     kit.checkTeamAmounts(kps.length, buyEach());
     const balances = await kit.teamBalances({ cluster: info.cluster, kps, mint: '' });
-    if (balances.some((b) => b.sol < buyEach() + 0.01)) throw new Error('Fund the team wallets first (step 3).');
+    status(balances);
+    if (balances.some((b) => b.sol < buyEach() + 0.01)) throw new Error('Nothing launched: fund the team wallets first (step 3).');
     await api('POST', { wallets: kps.map((k) => k.publicKey.toBase58()) });
   };
   hooks.after = async (mint, creator) => {
     $('teamMint').value = mint;
-    if (!kps.length) return;
+    if (!$('teamAuto').checked || !kps.length) return;
     log.replaceChildren();
     try { await buy(mint, creator); await refresh(); }
     catch (e) { begin(e.message)('err'); }
+    $('teamLog').scrollIntoView({ block: 'center' });
   };
 }
