@@ -2,26 +2,25 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-test('a wallet keeps the same character in a coin, and a coin\'s holders share a species', async () => {
-  const { pixels, traits, svg, SIZE, SPECIES, GEAR, EYES, MOUTHS } = await import('../public/art.js');
+test('a wallet keeps the same stone in a coin, and a coin\'s holders share a clan', async () => {
+  const { traits, svg, RUNES, STYLES } = await import('../public/art.js');
   assert.strictEqual(svg('coinA', 'wallet1'), svg('coinA', 'wallet1'));
   assert.notStrictEqual(svg('coinA', 'wallet1'), svg('coinA', 'wallet2'));
   assert.notStrictEqual(svg('coinA', 'wallet1'), svg('coinB', 'wallet1'));
-  const tribe = traits('coinA', 'wallet1');
-  const seen = new Set();
+  const clan = traits('coinA', 'wallet1'), seen = new Set();
   for (let i = 0; i < 500; i++) {
     const t = traits('coinA', 'w' + i);
-    assert.deepStrictEqual([t.species, t.back], [tribe.species, tribe.back]);
+    assert.deepStrictEqual([t.style, t.glow, t.sky], [clan.style, clan.glow, clan.sky]);
     seen.add(svg('coinA', 'w' + i));
   }
-  assert.ok(seen.size > 480, 'holders should mostly look different, got ' + seen.size);
-  // Every species, eye, mouth and hat draws a full square.
-  for (let i = 0; i < 2000; i++) {
-    const grid = pixels('c' + i, 'w' + i, { crown: i % 7 === 0, frame: i % 5 === 0 });
-    assert.strictEqual(grid.length, SIZE);
-    for (const row of grid) for (const c of row) assert.match(c, /^#[0-9a-f]{6}$/i);
+  assert.strictEqual(seen.size, 500);
+  const styles = new Set();
+  for (let i = 0; i < 300; i++) {
+    styles.add(traits('c' + i, 'w').style);
+    assert.doesNotMatch(svg('c' + i, 'w' + i, { crown: i % 7 === 0, frame: i % 5 === 0 }), /NaN|undefined/);
   }
-  assert.ok(Object.keys(SPECIES).length && GEAR.length && EYES.length && MOUTHS.length);
+  assert.strictEqual(styles.size, STYLES.length);
+  for (const name of ['Othala', 'Sowilo', 'Tiwaz', 'Algiz']) assert.ok(!RUNES.some((r) => r[0] === name));
 });
 
 test('the holder list ranks buyers and forgets a wallet that stays away', () => {

@@ -77,7 +77,7 @@ act('teamExport', async () => {
   const file = { note: 'Private keys. Anyone holding this file controls these wallets.', wallets: kps.map((k) => ({ address: k.publicKey.toBase58(), secretKey: Array.from(k.secretKey) })) };
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
-  a.download = 'bitpad-team-wallets.json';
+  a.download = 'runepad-team-wallets.json';
   a.click();
   URL.revokeObjectURL(a.href);
   exported = true;

@@ -44,7 +44,7 @@ async function find(wallet) {
   if (!isAddress(wallet)) { found.textContent = 'That does not look like a Solana wallet address.'; return; }
   let data;
   try { data = await (await fetch('/api/find/' + wallet)).json(); } catch (e) { found.textContent = 'Could not search. Try again.'; return; }
-  if (!data.coins.length) { found.textContent = 'No characters yet for that wallet. Buy one of these coins and yours appears within a minute or so.'; return; }
+  if (!data.coins.length) { found.textContent = 'No rune stones yet for that wallet. Buy one of these coins and yours appears within a minute or so.'; return; }
   found.replaceChildren(...data.coins.map((c) => {
     const a = link('', `/c/${c.ca}#w=${wallet}`, 'mine');
     a.append(sprite(dataUrl(c.ca, wallet, { crown: c.creator }), ''), el('span', `${ticker(c.symbol)} ${c.creator ? 'creator' : '#' + c.rank}`));
@@ -58,7 +58,7 @@ addEventListener('wallet', (e) => {
   find(e.detail);
 });
 
-// A strip of sample characters under the title.
+// A strip of sample stones under the title.
 for (let i = 0; i < 8; i++) $('parade').append(sprite(dataUrl('parade' + i * 3, 'w' + i, { crown: i === 0 }), ''));
 draw();
 setInterval(draw, 10000);

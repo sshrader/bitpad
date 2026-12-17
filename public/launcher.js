@@ -41,7 +41,7 @@ export function loadKit() {
   return kit;
 }
 
-// The coin's picture is bit-art worked out from a random number, unless the launcher uploads their own.
+// The coin's picture is a rune stone worked out from a random number, unless the launcher uploads their own.
 function roll() {
   seed = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
   upload = null;
@@ -118,7 +118,7 @@ form.addEventListener('submit', async (event) => {
     s('ok');
 
     s = begin('Save image and details');
-    const image = upload || png(seed, '', { frame: true }, 384);
+    const image = upload || await png(seed, '', { frame: true }, 384);
     const { id, uri } = await post('/api/launch/metadata', { name, symbol, image, description: form.description.value, website: form.website.value, twitter: form.twitter.value }, token);
     s('ok');
 

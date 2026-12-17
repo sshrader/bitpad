@@ -1,8 +1,10 @@
-# BitPad
+# RunePad
 
-A Solana launchpad on Raydium LaunchLab where every holder of a coin gets their own bit-art.
+A Solana launchpad on Raydium LaunchLab where every holder of a coin gets their own rune stone.
 
-Each wallet has one character in each coin, worked out from the two addresses. The coin decides the species and backdrop, so its holders look like one tribe; the wallet decides the rest. The creator wears a crown and the ten biggest holders get a gold frame. Nothing is stored or minted: the same pair always draws the same picture.
+Each wallet has one rune stone in each coin, worked out from the two addresses. The coin decides the kind of rune (a single Elder Futhark rune, a bindrune or a rune stave), its glow and the sky, so its holders look like one clan; the wallet decides the runes and the stone. The creator's stone wears a crown and the ten biggest holders get a gold frame. Nothing is stored or minted: the same pair always draws the same picture. Four runes that hate groups have taken up (Othala, Sowilo, Tiwaz, Algiz) are not used.
+
+These are pictures on the site. They have no connection to the Bitcoin Runes protocol.
 
 ## Run
 
@@ -18,10 +20,10 @@ Needs Node 20 or newer. With no coins yet, a practice coin with made-up holders 
 | Address | What it shows |
 |---|---|
 | `/` | Coins, the launch form, creator fees and wallet search |
-| `/c/<CA>` | Every holder's character, and yours |
+| `/c/<CA>` | Every holder's rune stone, and yours |
 | `/admin` | Add, feature or remove coins; create and claim the LaunchLab platform |
 | `/art/<CA>.svg` | A coin's badge |
-| `/art/<CA>/<wallet>.svg` | One wallet's character in that coin |
+| `/art/<CA>/<wallet>.svg` | One wallet's rune stone in that coin |
 
 ## Deploy on Railway
 
@@ -30,7 +32,7 @@ Attach a **volume** to the service (for example mounted at `/data`). Without one
 | Variable | Value |
 |---|---|
 | `ADMIN_TOKEN` | A long password for `/admin` |
-| `PUBLIC_URL` | The site's address, e.g. `https://bitpad.example`. Written into each new coin's metadata, so set it before launching |
+| `PUBLIC_URL` | The site's address, e.g. `https://runepad.example`. Written into each new coin's metadata, so set it before launching |
 | `LAUNCH_CLUSTER` | `devnet` to test (the default), `mainnet` to go live |
 | `DEVNET_RPC_URL` | A private devnet RPC |
 | `RPC_URL` | A private mainnet RPC that can list token accounts (Helius does). Needed for mainnet |
@@ -66,7 +68,7 @@ Without a platform of its own the site launches on Raydium's and earns no platfo
 | File | What it does |
 |---|---|
 | `server.js` | Web server, coin list and admin |
-| `public/art.js` | The bit-art |
+| `public/art.js` | The rune stones |
 | `client/team.js`, `public/team.js` | Team launch |
 | `world/launchpad.js` | Launcher sign-in, hosted coin details, checking launches |
 | `world/chain-holders.js` | Holders, read from Solana |

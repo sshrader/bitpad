@@ -1,5 +1,5 @@
 'use strict';
-// BitPad: serves the pages, reads each coin's holders and launches nothing itself. The launcher's own wallet does that.
+// RunePad: serves the pages, reads each coin's holders and launches nothing itself. The launcher's own wallet does that.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +25,7 @@ const MAX_COINS = num(env.MAX_COINS, 100, 1, 500);
 const MAX_SHOWN = num(env.MAX_HOLDERS, 2000, 1, 5000);
 const HOLDER_POLL_SECONDS = num(env.HOLDER_POLL_SECONDS, 30, 10, 3600);
 const EXCLUDE_WALLETS = new Set(String(env.EXCLUDE_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean));
-const SITE_NAME = String(env.SITE_NAME || 'BitPad').slice(0, 40);
+const SITE_NAME = String(env.SITE_NAME || 'RunePad').slice(0, 40);
 const CA_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const ID_RE = '[A-Za-z0-9]{4,44}';
 
@@ -113,7 +113,7 @@ for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { save(); p
 
 /* ---------- web server ---------- */
 const PUBLIC = path.join(__dirname, 'public');
-const FONT = require.resolve('@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2');
+const FONT = require.resolve('@fontsource/cinzel/files/cinzel-latin-700-normal.woff2');
 const html = (f) => [path.join(PUBLIC, f), 'text/html'];
 const js = (f) => [path.join(PUBLIC, f), 'text/javascript'];
 const FILES = {
@@ -149,7 +149,7 @@ const coinSummary = ([ca, c]) => ({ ca, name: c.config.name, symbol: c.config.sy
   cluster: c.config.cluster || null, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
   description: c.config.description || '', addedAt: c.config.addedAt || 0, market: market.get(ca), // team wallets are not counted as holders
   holders: c.status.holders === null ? null : c.status.holders - c.holders().filter((h) => team.has(h.w)).length, error: c.status.error });
-// The biggest holders, shown on the coin's page as its characters.
+// The biggest holders, shown on the coin's page as their rune stones.
 const top = (c) => c.holders().slice(0, 5).map((h) => h.w);
 function coinPage(ca, coin) {
   coin.seen = Date.now();
@@ -290,7 +290,7 @@ async function admin(req, res, route) {
   } catch (e) { return json(req, res, 400, { error: e.message }); }
 }
 
-// Bit-art as a picture of its own, for links: /art/<coin>.svg is the coin's badge, /art/<coin>/<wallet>.svg a holder.
+// A rune stone as a picture of its own, for links: /art/<coin>.svg is the coin's badge, /art/<coin>/<wallet>.svg a holder.
 const art = import(pathToFileURL(path.join(PUBLIC, 'art.js')).href);
 async function picture(req, res, ca, wallet) {
   const coin = coins.get(ca);

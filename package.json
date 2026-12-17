@@ -1,8 +1,8 @@
 {
-  "name": "bitpad",
+  "name": "runepad",
   "version": "0.1.0",
   "private": true,
-  "description": "Raydium LaunchLab launchpad where every holder gets their own bit-art",
+  "description": "Raydium LaunchLab launchpad where every holder gets their own rune stone",
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.js",
@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@fontsource/press-start-2p": "5.3.1",
+    "@fontsource/cinzel": "5.3.1",
     "@raydium-io/raydium-sdk-v2": "^0.2.87-alpha",
     "@solana/spl-token": "^0.4.15",
     "@solana/web3.js": "^1.99.0",

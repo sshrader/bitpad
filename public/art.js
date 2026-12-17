@@ -1,7 +1,6 @@
-// BitPad's pixel art. A character is worked out from addresses alone, so the same wallet in the same coin always gets the
-// same one, on any device, with nothing stored. The coin picks the species and backdrop, so its holders look like one
-// tribe; the wallet picks everything else.
-export const SIZE = 24;
+// RunePad's rune stones. A stone is worked out from addresses alone, so the same wallet in the same coin always gets the
+// same one, on any device, with nothing stored. The coin picks the kind of rune, the glow and the sky, so its holders look
+// like one clan; the wallet picks the runes and the stone.
 
 function random(seed) {
   let h = 2166136261;
@@ -15,144 +14,121 @@ function random(seed) {
 }
 const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
 
-// Half the head's width on each row from row 6 down to row 17. Mirrored, so every face is symmetrical.
-export const SPECIES = {
-  Human: [3, 5, 6, 6, 6, 6, 6, 6, 6, 5, 4, 3],
-  Bot: [6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 6],
-  Blob: [2, 4, 5, 6, 6, 7, 7, 8, 8, 8, 8, 7],
-  Cat: [4, 6, 7, 7, 7, 7, 7, 8, 7, 6, 5, 3],
-  Frog: [5, 7, 8, 8, 7, 7, 8, 8, 8, 7, 6, 4],
-  Alien: [5, 7, 8, 8, 8, 7, 6, 5, 4, 4, 3, 2],
-  Skull: [4, 6, 7, 7, 7, 7, 7, 6, 4, 4, 4, 3],
-  Ape: [4, 6, 7, 7, 8, 8, 7, 7, 7, 6, 5, 4]
-};
-const SKINS = {
-  Human: ['#f6cfa8', '#e0a374', '#b9784c', '#8a5534', '#5e3a25'],
-  Bot: ['#aab6c8', '#d9b64c', '#c46b5c', '#6fa8c9', '#8c96a8'],
-  Blob: ['#7cf29c', '#ff8fd0', '#6fd3ff', '#ffb35c', '#c49bff'],
-  Cat: ['#f2a65a', '#8d8f9e', '#f4efe6', '#4a4550', '#d98e4a'],
-  Frog: ['#6fcf5a', '#3faa7a', '#b4d94a', '#4fc0b0'],
-  Alien: ['#9ef26a', '#b9a4ff', '#7ae6d0', '#d7dbe6'],
-  Skull: ['#f2efe2', '#d6d2c4', '#c8f0d8'],
-  Ape: ['#8a5a3b', '#6a4a39', '#4b4a55', '#a8743f']
-};
-const BACKS = ['#1b1f3b', '#12343b', '#3b1f3a', '#2b2d42', '#163a2a', '#3d2a14', '#14283f', '#331d52'];
-const SHIRTS = ['#ff4d6d', '#38bdf8', '#facc15', '#a78bfa', '#34d399', '#fb923c', '#e2e8f0', '#475569'];
-const HAIR = ['#2b1b12', '#6b3f22', '#d9a441', '#e8e8ee', '#ff5fa2', '#4fd1ff', '#7c4dff'];
-export const GEAR = ['None', 'Cap', 'Mohawk', 'Horns', 'Antenna', 'Headphones', 'Halo', 'Beanie', 'Hair', 'Top hat'];
-export const EYES = ['Dots', 'Wide', 'Shades', 'Visor', 'Wink', 'Laser', 'Sleepy', 'Cyclops'];
-export const MOUTHS = ['Smile', 'Grin', 'Flat', 'Open', 'Fangs', 'Tongue'];
-const INK = '#0b0b12', WHITE = '#ffffff', GOLD = '#ffd23f';
+// Elder Futhark runes, drawn on a 10 x 16 grid as strokes of "x,y" points. Four of the 24 (Othala, Sowilo, Tiwaz and
+// Algiz) are left out on purpose: hate groups have taken them up, and a coin should not wear them by chance.
+export const RUNES = [
+  ['Fehu', 'wealth', '2,0 2,16|2,6 8,0|2,11 8,5'], ['Uruz', 'strength', '2,16 2,0 8,6 8,16'], ['Thurisaz', 'the giant', '3,0 3,16|3,4 8,8 3,12'],
+  ['Ansuz', 'the gods', '3,0 3,16|3,0 8,5|3,5 8,10'], ['Raidho', 'the journey', '2,16 2,0 8,4 2,8 8,16'], ['Kenaz', 'the torch', '8,2 2,8 8,14'],
+  ['Gebo', 'the gift', '1,2 9,14|9,2 1,14'], ['Wunjo', 'joy', '3,16 3,0 8,4 3,8'], ['Hagalaz', 'hail', '2,0 2,16|8,0 8,16|2,5 8,11'],
+  ['Nauthiz', 'need', '5,0 5,16|2,5 8,11'], ['Isa', 'ice', '5,0 5,16'], ['Jera', 'harvest', '5,1 1,5 5,9|5,7 9,11 5,15'],
+  ['Eihwaz', 'the yew', '8,4 5,0 5,16 2,12'], ['Perthro', 'luck', '8,2 5,5 2,0 2,16 5,11 8,14'], ['Berkano', 'growth', '2,0 2,16 8,12 2,8 8,4 2,0'],
+  ['Ehwaz', 'the horse', '1,16 1,0 5,6 9,0 9,16'], ['Mannaz', 'mankind', '1,16 1,0 9,8|9,16 9,0 1,8'], ['Laguz', 'water', '3,16 3,0 8,5'],
+  ['Ingwaz', 'the seed', '5,2 9,8 5,14 1,8 5,2'], ['Dagaz', 'daybreak', '1,2 1,14 9,2 9,14 1,2']
+];
+export const STYLES = ['Rune', 'Bindrune', 'Stave'];
+const GLOWS = ['#59d8ff', '#7dffb0', '#ff6a5c', '#c58bff', '#ffb547', '#8fb4ff', '#f46fd0'];
+const SKIES = ['#10151f', '#171220', '#0f1a18', '#1c1214', '#141414', '#101a26'];
+const STONES = ['#6d7480', '#5f6b6a', '#77706a', '#585d72', '#6a6a6a', '#4f5a66'];
+const GOLD = '#ffd25a';
 
 export function traits(coin, wallet) {
-  const tribe = random('coin:' + coin), own = random(`holder:${coin}:${wallet || ''}`);
-  const species = pick(tribe, Object.keys(SPECIES)), back = pick(tribe, BACKS);
-  return {
-    species, back, skin: pick(own, SKINS[species]), shirt: pick(own, SHIRTS), hair: pick(own, HAIR),
-    gear: pick(own, GEAR), eyes: pick(own, EYES), mouth: pick(own, MOUTHS), stars: Math.floor(own() * 1e6)
-  };
+  const clan = random('coin:' + coin), own = random(`holder:${coin}:${wallet || ''}`);
+  const style = pick(clan, STYLES), glow = pick(clan, GLOWS), sky = pick(clan, SKIES);
+  const stone = pick(own, STONES);
+  const deck = RUNES.slice();
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(own() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  return { style, glow, sky, stone, runes: deck.slice(0, 3).map((r) => ({ name: r[0], meaning: r[1], strokes: r[2] })), seed: Math.floor(own() * 1e9) };
+}
+
+const f = (n) => Math.round(n * 10) / 10;
+const line = (points) => 'M' + points.map(([x, y]) => f(x) + ' ' + f(y)).join('L');
+// A rune's strokes placed with its centre at (cx, cy), h tall.
+const glyph = (strokes, cx, cy, h) => strokes.split('|').map((s) => line(s.split(' ').map((p) => p.split(',').map(Number)).map(([x, y]) => [cx + (x - 5) * h / 16, cy + (y - 8) * h / 16]))).join('');
+
+// One upright with branches. A level never carries the same slant on both sides, so it cannot make the left-out runes.
+function bindrune(rnd) {
+  let d = 'M50 24L50 68';
+  for (const y of [31, 46, 61]) {
+    let used = '';
+    for (const side of [-1, 1]) {
+      let kind = pick(rnd, ['up', 'down', 'bar', 'bow', '', '']);
+      if (kind === used && (kind === 'up' || kind === 'down')) kind = 'bar';
+      used = kind;
+      const x = 50 + side * 15;
+      if (kind === 'up') d += line([[50, y], [x, y - 8]]);
+      else if (kind === 'down') d += line([[50, y], [x, y + 7]]);
+      else if (kind === 'bar') d += line([[50, y], [x - side * 3, y]]) + line([[x - side * 3, y - 5], [x - side * 3, y + 5]]);
+      else if (kind === 'bow') d += line([[50, y - 6], [x - side * 2, y], [50, y + 6]]);
+    }
+  }
+  return d;
+}
+
+// Eight arms from a centre ring, each end mirrored about its arm; opposite arms match.
+function stave(rnd) {
+  const cx = 50, cy = 46;
+  const arm = () => ({ tip: pick(rnd, ['fork', 'bar', 'ring', 'arrow', 'dot']), rung: pick(rnd, [0, 1, 2]) });
+  const arms = [arm(), arm(), arm(), arm()];
+  let d = `M${cx - 5} ${cy}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0`;
+  for (let i = 0; i < 8; i++) {
+    const a = arms[i % 4], angle = i * Math.PI / 4, ux = Math.sin(angle), uy = -Math.cos(angle), len = i % 2 ? 19 : 23;
+    const at = (out, side = 0) => [cx + ux * out - uy * side, cy + uy * out + ux * side];
+    d += line([at(5), at(len)]);
+    for (let r = 0; r < a.rung; r++) d += line([at(10 + r * 4, -3), at(10 + r * 4, 3)]);
+    if (a.tip === 'fork') d += line([at(len + 2, -4), at(len - 3), at(len + 2, 4)]);
+    else if (a.tip === 'bar') d += line([at(len, -4), at(len, 4)]);
+    else if (a.tip === 'arrow') d += line([at(len - 4, -4), at(len), at(len - 4, 4)]);
+    else { const [x, y] = at(len + 2.5), size = a.tip === 'ring' ? 2.5 : 1; d += `M${f(x - size)} ${f(y)}a${size} ${size} 0 1 0 ${size * 2} 0a${size} ${size} 0 1 0 ${-size * 2} 0`; }
+  }
+  return d;
 }
 
 const shade = (hex, by) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * by))).toString(16).padStart(2, '0')).join('');
 
-// opts.crown puts the creator's crown on; opts.frame draws a border (gold for the biggest holders, and coin badges).
-export function pixels(coin, wallet, opts = {}) {
-  const t = traits(coin, wallet), grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(t.back));
-  const body = new Map();   // the character's own pixels, outlined afterwards
-  const set = (x, y, c) => { if (x >= 0 && x < SIZE && y >= 0 && y < SIZE) body.set(y * SIZE + x, c); };
-  const row = (y, half, c) => { for (let x = 12 - half; x < 12 + half; x++) set(x, y, c); };
-  const both = (x, y, c) => { set(x, y, c); set(SIZE - 1 - x, y, c); };   // x on the left side, mirrored
-  const box = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c); };
-
-  const dust = random('dust:' + t.stars);
-  for (let i = 0; i < 16; i++) grid[Math.floor(dust() * SIZE)][Math.floor(dust() * SIZE)] = shade(t.back, 1.7);
-
-  // shoulders and neck
-  row(19, 4, t.shirt); row(20, 7, t.shirt); row(21, 8, t.shirt); row(22, 9, t.shirt); row(23, 9, t.shirt);
-  for (let y = 21; y < 24; y++) both(6, y, shade(t.shirt, 0.72));
-  box(10, 17, 4, 3, shade(t.skin, 0.8));
-  set(11, 21, shade(t.shirt, 1.3)); set(12, 21, shade(t.shirt, 1.3));
-
-  // head
-  const halves = SPECIES[t.species];
-  halves.forEach((half, i) => {
-    row(6 + i, half, t.skin);
-    set(11 + half, 6 + i, shade(t.skin, 0.8));   // shaded right edge
-  });
-  if (t.species === 'Cat') for (const [x, y] of [[5, 3], [5, 4], [6, 4], [5, 5], [6, 5], [7, 5]]) both(x, y, t.skin);
-  if (t.species === 'Ape') { both(3, 10, t.skin); both(3, 11, t.skin); both(3, 12, t.skin); box(8, 13, 8, 4, shade(t.skin, 1.45)); }
-  if (t.species === 'Frog') for (const [x, y] of [[6, 4], [7, 4], [6, 5], [7, 5], [8, 5]]) both(x, y, t.skin);
-  if (t.species === 'Human') both(5, 11, t.skin), both(5, 12, t.skin);
-  if (t.species === 'Bot') { both(4, 10, '#6b7280'); both(4, 11, '#6b7280'); both(4, 12, '#6b7280'); row(17, 4, '#6b7280'); }
-
-  // eyes, on row 11 and 12
-  const eye = (x) => { set(x, 11, WHITE); set(x + 1, 11, WHITE); set(x, 12, WHITE); set(x + 1, 12, INK); };
-  if (t.eyes === 'Dots') { box(8, 11, 2, 2, INK); box(14, 11, 2, 2, INK); set(8, 11, WHITE); set(14, 11, WHITE); }
-  else if (t.eyes === 'Wide') { eye(8); eye(14); }
-  else if (t.eyes === 'Shades') { box(7, 11, 4, 2, INK); box(13, 11, 4, 2, INK); box(11, 11, 2, 1, INK); set(8, 11, '#8ecbff'); set(14, 11, '#8ecbff'); }
-  else if (t.eyes === 'Visor') { box(6, 10, 12, 3, INK); box(7, 11, 10, 1, '#22d3ee'); set(8, 11, WHITE); }
-  else if (t.eyes === 'Wink') { eye(8); box(14, 12, 2, 1, INK); }
-  else if (t.eyes === 'Laser') { box(8, 11, 2, 2, '#ff2d2d'); box(14, 11, 2, 2, '#ff2d2d'); box(16, 12, 8, 1, '#ff6b6b'); box(0, 12, 8, 1, '#ff6b6b'); }
-  else if (t.eyes === 'Sleepy') { box(8, 11, 2, 1, shade(t.skin, 0.6)); box(14, 11, 2, 1, shade(t.skin, 0.6)); box(8, 12, 2, 1, INK); box(14, 12, 2, 1, INK); }
-  else { box(10, 10, 4, 4, WHITE); box(11, 11, 2, 2, INK); set(11, 11, WHITE); }
-
-  if (t.species === 'Skull') { set(11, 13, INK); set(12, 13, INK); }
-  else if (t.species === 'Cat') { set(11, 13, '#e0607e'); set(12, 13, '#e0607e'); both(5, 14, WHITE); both(6, 14, WHITE); }
-
-  // mouth, on row 14 and 15
-  if (t.mouth === 'Smile') { set(9, 14, INK); box(10, 15, 4, 1, INK); set(14, 14, INK); }
-  else if (t.mouth === 'Grin') { box(9, 14, 6, 2, INK); box(10, 14, 4, 1, WHITE); }
-  else if (t.mouth === 'Flat') box(10, 15, 4, 1, INK);
-  else if (t.mouth === 'Open') box(11, 14, 2, 2, INK);
-  else if (t.mouth === 'Fangs') { box(9, 14, 6, 1, INK); set(10, 15, WHITE); set(13, 15, WHITE); }
-  else { box(10, 14, 4, 1, INK); box(11, 15, 2, 2, '#ff6b81'); }
-
-  // headgear. The creator always wears the crown instead.
-  const gear = opts.crown ? 'Crown' : t.gear;
-  if (gear === 'Crown') {
-    box(7, 5, 10, 3, GOLD); for (const x of [7, 11, 12, 16]) { set(x, 4, GOLD); set(x, 3, GOLD); }
-    set(9, 4, GOLD); set(14, 4, GOLD); set(11, 6, '#ff3b5c'); set(12, 6, '#ff3b5c'); set(8, 6, '#38bdf8'); set(15, 6, '#38bdf8');
-  } else if (gear === 'Cap') { box(8, 4, 8, 1, t.shirt); box(7, 5, 10, 3, t.shirt); box(14, 7, 6, 1, shade(t.shirt, 0.7)); set(11, 5, WHITE); set(12, 5, WHITE); }
-  else if (gear === 'Beanie') { box(10, 2, 4, 1, WHITE); box(8, 3, 8, 1, t.shirt); box(7, 4, 10, 3, t.shirt); box(6, 7, 12, 1, shade(t.shirt, 0.7)); }
-  else if (gear === 'Mohawk') { box(11, 1, 2, 7, t.hair); box(10, 3, 4, 4, t.hair); }
-  else if (gear === 'Horns') for (const [x, y] of [[5, 3], [5, 4], [5, 5], [6, 5], [6, 6], [7, 6], [7, 7]]) both(x, y, '#f4ead2');
-  else if (gear === 'Antenna') { box(11, 3, 2, 3, '#9aa3b2'); box(10, 1, 4, 2, '#ff4d6d'); }
-  else if (gear === 'Headphones') { box(8, 4, 8, 1, '#111827'); both(6, 5, '#111827'); both(7, 5, '#111827'); box(4, 9, 2, 5, t.shirt); box(18, 9, 2, 5, t.shirt); for (let y = 6; y < 9; y++) both(5, y, '#111827'); }
-  else if (gear === 'Halo') { box(8, 1, 8, 1, GOLD); set(7, 2, GOLD); set(16, 2, GOLD); box(8, 3, 8, 1, GOLD); }
-  else if (gear === 'Hair') { box(8, 4, 8, 1, t.hair); box(6, 5, 12, 3, t.hair); box(6, 8, 2, 3, t.hair); box(16, 8, 2, 2, t.hair); set(9, 8, t.hair); set(10, 8, t.hair); }
-  else if (gear === 'Top hat') { box(8, 1, 8, 5, '#181820'); box(8, 5, 8, 1, t.shirt); box(5, 6, 14, 1, '#181820'); }
-
-  // Outline: background next to the character turns to ink.
-  for (const [at, c] of body) grid[Math.floor(at / SIZE)][at % SIZE] = c;
-  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
-    if (body.has(y * SIZE + x)) continue;
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => x + dx >= 0 && x + dx < SIZE && body.has((y + dy) * SIZE + x + dx))) grid[y][x] = INK;
+// opts.crown marks the creator's stone; opts.frame draws a border (gold for the biggest holders, and coin badges).
+export function svg(coin, wallet, opts = {}) {
+  const t = traits(coin, wallet), rnd = random('stone:' + t.seed), glow = opts.crown ? GOLD : t.glow;
+  // a standing stone: rounded top, uneven sides
+  const edge = [[20, 93], [15, 70], [17, 44], [20, 27], [29, 14], [43, 7], [58, 8], [72, 15], [80, 28], [84, 47], [83, 70], [81, 93]]
+    .map(([x, y]) => [x + (rnd() - 0.5) * 6, y >= 93 ? y : y + (rnd() - 0.5) * 6]);
+  const stone = line(edge) + 'Z';
+  let out = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 100 100">
+<defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(t.stone, 1.2)}"/><stop offset="1" stop-color="${shade(t.stone, 0.55)}"/></linearGradient>
+<radialGradient id="a"><stop offset="0" stop-color="${glow}" stop-opacity=".35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs>
+<rect width="100" height="100" fill="${t.sky}"/><circle cx="50" cy="46" r="52" fill="url(#a)"/>`;
+  for (let i = 0; i < 14; i++) out += `<circle cx="${f(rnd() * 100)}" cy="${f(rnd() * 45)}" r="${f(0.25 + rnd() * 0.45)}" fill="#dfe8ff" opacity=".6"/>`;
+  out += `<ellipse cx="50" cy="93" rx="40" ry="5" fill="#000" opacity=".45"/><path d="${stone}" fill="url(#s)" stroke="#14161c" stroke-width="2" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 26; i++) out += `<circle cx="${f(26 + rnd() * 48)}" cy="${f(18 + rnd() * 68)}" r="${f(0.3 + rnd() * 0.9)}" fill="${rnd() < 0.5 ? '#000' : '#fff'}" opacity=".13"/>`;
+  for (let c = 0; c < 2; c++) {   // cracks in from an edge
+    let [x, y] = edge[1 + Math.floor(rnd() * 10)];
+    const points = [[x, y]];
+    for (let i = 0; i < 3; i++) { x += (50 - x) * 0.14 + (rnd() - 0.5) * 7; y += (50 - y) * 0.1 + rnd() * 5; points.push([x, y]); }
+    out += `<path d="${line(points)}" fill="none" stroke="#14161c" stroke-width=".7" opacity=".55"/>`;
   }
+  const main = t.style === 'Rune' ? glyph(t.runes[0].strokes, 50, 46, 42) : t.style === 'Bindrune' ? bindrune(rnd) : stave(rnd);
+  const width = t.style === 'Rune' ? 4.6 : t.style === 'Bindrune' ? 3.6 : 2;
+  const below = [-13, 0, 13].map((dx, i) => glyph(t.runes[i].strokes, 50 + dx, 81, 10)).join('');
+  // carved: a dark cut, then light inside it
+  const carve = (d, w) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#101217" stroke-width="${f(w + 2.2)}"/>
+<path d="${d}" stroke="${glow}" stroke-width="${f(w + 1.6)}" opacity=".35"/><path d="${d}" stroke="${glow}" stroke-width="${w}"/><path d="${d}" stroke="#fff" stroke-width="${f(w * 0.3)}" opacity=".7"/></g>`;
+  out += carve(main, width) + carve(below, 1.3);
+  if (opts.crown) out += `<path d="M36 17L33 3L43 9L50 0L57 9L67 3L64 17Z" fill="${GOLD}" stroke="#14161c" stroke-width="1.6" stroke-linejoin="round"/>`;
   if (opts.frame) {
     const c = opts.frame === true ? GOLD : opts.frame;
-    for (let i = 0; i < SIZE; i++) { grid[0][i] = grid[SIZE - 1][i] = grid[i][0] = grid[i][SIZE - 1] = c; }
+    out += `<rect x="1.5" y="1.5" width="97" height="97" fill="none" stroke="${c}" stroke-width="3"/>`;
+    for (const [x, y] of [[1.5, 1.5], [98.5, 1.5], [1.5, 98.5], [98.5, 98.5]]) out += `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="${c}" transform="rotate(45 ${x} ${y})"/>`;
   }
-  return grid;
-}
-
-// Runs of one colour become one rectangle, which keeps the picture small.
-export function svg(coin, wallet, opts) {
-  let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" shape-rendering="crispEdges">`;
-  pixels(coin, wallet, opts).forEach((line, y) => {
-    for (let x = 0, end; x < SIZE; x = end) {
-      for (end = x + 1; end < SIZE && line[end] === line[x]; end++);
-      out += `<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${line[x]}"/>`;
-    }
-  });
   return out + '</svg>';
 }
 export const dataUrl = (coin, wallet, opts) => 'data:image/svg+xml,' + encodeURIComponent(svg(coin, wallet, opts));
 
 // A square PNG as a data URL, for a coin's image and for downloads.
-export function png(coin, wallet, opts, side = 480) {
-  const canvas = document.createElement('canvas'), k = side / SIZE;
+export async function png(coin, wallet, opts, side = 480) {
+  const img = new Image();
+  img.src = dataUrl(coin, wallet, opts);
+  await img.decode();
+  const canvas = document.createElement('canvas');
   canvas.width = canvas.height = side;
-  const ctx = canvas.getContext('2d');
-  pixels(coin, wallet, opts).forEach((line, y) => line.forEach((c, x) => { ctx.fillStyle = c; ctx.fillRect(x * k, y * k, k, k); }));
+  canvas.getContext('2d').drawImage(img, 0, 0, side, side);
   return canvas.toDataURL('image/png');
 }

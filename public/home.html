@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BitPad</title>
+<title>RunePad</title>
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#coins"><img src="/icon.png" alt=""><span>BitPad</span></a>
+  <a class="brand" href="#coins"><img src="/icon.png" alt=""><span>RunePad</span></a>
   <nav class="tabs" aria-label="Pages">
     <a href="#coins">Coins</a>
     <a href="#launch">Launch</a>
-    <a href="#mine">My characters</a>
+    <a href="#mine">My runes</a>
     <a href="#how">How it works</a>
   </nav>
   <button type="button" id="connect">Connect wallet</button>
@@ -21,8 +21,8 @@
 <main>
   <section data-page="coins">
     <div class="hero">
-      <h1 id="title">BitPad</h1>
-      <p>Launch a coin. Every holder gets their own bit-art.</p>
+      <h1 id="title">RunePad</h1>
+      <p>Launch a coin. Every holder gets their own rune stone.</p>
       <div id="parade" class="parade" aria-hidden="true"></div>
       <a class="button" href="#launch">Launch a coin</a>
     </div>
@@ -37,7 +37,7 @@
         <div class="picture">
           <img id="thumb" alt="Your coin's picture">
           <div>
-            <button type="button" id="roll">Roll new bit-art</button>
+            <button type="button" id="roll">Cast new runes</button>
             <label>Or upload your own picture<input name="image" type="file" accept="image/*"></label>
           </div>
         </div>
@@ -74,7 +74,7 @@
   </section>
 
   <section data-page="mine" hidden>
-    <h2>My characters</h2>
+    <h2>My runes</h2>
     <form class="box form" id="find">
       <label for="wallet">Paste your wallet address. Nothing to connect or sign.</label>
       <div class="row"><input id="wallet" autocomplete="off" spellcheck="false" maxlength="44" placeholder="Your Solana wallet address" required><button>Find</button></div>
@@ -86,12 +86,12 @@
     <h2>How it works</h2>
     <div class="grid">
       <div class="box"><h3>1. Launch or buy</h3><p>Create a coin on Raydium LaunchLab, or buy one that is here.</p></div>
-      <div class="box"><h3>2. Get your bit-art</h3><p>Each wallet gets its own character in each coin. The coin decides the species; your wallet decides the rest.</p></div>
-      <div class="box"><h3>3. Stand out</h3><p>The creator wears the crown. The ten biggest holders get a gold frame. Save yours as a PNG.</p></div>
+      <div class="box"><h3>2. Get your rune</h3><p>Each wallet gets its own rune stone in each coin. The coin decides the kind of rune and its glow; your wallet decides the runes and the stone.</p></div>
+      <div class="box"><h3>3. Stand out</h3><p>The creator's stone wears the crown. The ten biggest holders get a gold frame. Save yours as a PNG.</p></div>
     </div>
   </section>
 
-  <footer>Balances are public information read from Solana. Connecting a wallet only shares its public address. You approve every transaction in your wallet. Sell out and your character leaves the page. Coins can lose all their value.</footer>
+  <footer>Balances are public information read from Solana. Connecting a wallet only shares its public address. You approve every transaction in your wallet. Sell out and your rune stone leaves the page. Coins can lose all their value.</footer>
 </main>
 <script type="module" src="/nav.js"></script>
 <script type="module" src="/home.js"></script>

@@ -24,8 +24,8 @@
       <label>Name<input id="name" maxlength="40"></label>
       <label>Ticker<input id="symbol" maxlength="12"></label>
       <label>Creator wallet, gets the crown (optional; set already for coins launched here)<input id="creator" autocomplete="off"></label>
-      <label>Minimum tokens held for a character (blank = any amount)<input id="minHold" inputmode="decimal"></label>
-      <label>Coin picture (optional; bit-art is used without one)<input id="logo" type="file" accept="image/*"></label>
+      <label>Minimum tokens held for a rune stone (blank = any amount)<input id="minHold" inputmode="decimal"></label>
+      <label>Coin picture (optional; a rune stone is used without one)<input id="logo" type="file" accept="image/*"></label>
       <button>Add or update coin</button>
     </form>
     <ul id="coins"></ul>
@@ -54,7 +54,7 @@
         <div class="picture">
           <img id="thumb" alt="Your coin's picture">
           <div>
-            <button type="button" id="roll">Roll new bit-art</button>
+            <button type="button" id="roll">Cast new runes</button>
             <label>Or upload your own picture<input name="image" type="file" accept="image/*"></label>
           </div>
         </div>

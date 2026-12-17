@@ -1,4 +1,4 @@
-// One coin's page: every holder's character, and yours.
+// One coin's page: every holder's rune stone, and yours.
 import { marketCap } from './money.js';
 import { dataUrl, png, traits } from './art.js';
 import { $, el, ticker, short, sprite, link, copyButton, isAddress } from './ui.js';
@@ -21,7 +21,7 @@ function tile(h) {
   return li;
 }
 
-// The big card: a holder's character, or what a wallet would get if it bought.
+// The big card: a holder's stone, or what a wallet would get if it bought.
 function showYou() {
   const box = $('youCard');
   box.replaceChildren();
@@ -29,21 +29,23 @@ function showYou() {
   const h = data.list.find((x) => x.w === wanted) || (data.creatorHolds && data.creatorHolds.w === wanted ? data.creatorHolds : null);
   const creator = wanted === data.creator, opts = optsFor(wanted, h ? h.rank : 0), t = traits(ca, wanted);
   const text = el('div');
-  text.append(el('h3', `${t.species}${creator ? ', the creator' : ''}`), el('code', wanted));
+  const [first] = t.runes;
+  const title = t.style === 'Rune' ? `${first.name}, ${first.meaning}` : t.style === 'Bindrune' ? 'A bindrune' : 'A rune stave';
+  text.append(el('h3', `${title}${creator ? ' (the creator)' : ''}`), el('code', wanted));
   if (h && h.team) text.append(el('p', 'A team wallet: the people behind this site bought with it.', 'net'));
   text.append(el('p', h ? `#${h.rank} holder with ${holds(h.bal)} ${ticker(data.symbol)} (${h.pct}%), held since ${new Date(h.since).toLocaleDateString()}.`
-    : creator ? 'Created this coin and holds none of it right now.' : 'Not holding this coin. This is the character it gets if it buys.'));
-  text.append(el('p', `${t.eyes} eyes, ${t.mouth.toLowerCase()} mouth${creator ? ', crown' : t.gear === 'None' ? '' : ', ' + t.gear.toLowerCase()}`, 'hint'));
+    : creator ? 'Created this coin and holds none of it right now.' : 'Not holding this coin. This is the stone it gets if it buys.'));
+  text.append(el('p', 'Carved below: ' + t.runes.map((r) => `${r.name} (${r.meaning})`).join(', '), 'hint'));
   const save = el('button', 'Save my PNG');
   save.type = 'button';
-  save.addEventListener('click', () => {
+  save.addEventListener('click', async () => {
     const a = el('a');
-    a.href = png(ca, wanted, opts, 960);
+    a.href = await png(ca, wanted, opts, 960);
     a.download = `${data.symbol.replace(/[^A-Za-z0-9]/g, '') || 'coin'}-${wanted.slice(0, 6)}.png`;
     a.click();
   });
   text.append(save);
-  box.append(sprite(dataUrl(ca, wanted, opts), 'Character', 'big'), text);
+  box.append(sprite(dataUrl(ca, wanted, opts), 'Rune stone', 'big'), text);
 }
 
 function grid() {

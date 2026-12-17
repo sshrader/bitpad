@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 function createStore(dir) {
-  const file = path.join(dir, 'bitpad.json');
+  const file = path.join(dir, 'bitpad.json');   // the site's old name, kept so saved coins and team labels carry over
   function load() {
     let text;
     try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return { coins: [], records: {}, team: [] }; throw e; }
